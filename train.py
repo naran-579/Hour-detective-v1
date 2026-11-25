@@ -10,7 +10,7 @@ from src.data import CAT_COLS, LABEL_COLS,  build_features
 
 TRAIN_PATH = Path("training_data/train.csv")
 
-SEEDS = [42, 123, 456, 789, 101112]
+SEEDS = [42, 123, 456, 789, 999]
 
 PARAMS = dict(
     iterations=2000,
