@@ -72,4 +72,6 @@ for fold, (tr,va) in enumerate(skf.split(x,buckets), start = 1):
     model.fit(x_in, y_in, eval_set=(x_es, y_es))
     oof[va] = model.predict(x.iloc[va])
     print(f"fold {fold}: {root_mean_squared_error(y.iloc[va], oof[va]):.4f}")
+
+assert oof.std() > 0.1, "oof not filled" 
 print(f"cv: {root_mean_squared_error(y, oof):.4f}")
