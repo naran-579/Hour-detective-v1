@@ -41,10 +41,14 @@ PARAMS = dict(
 
 )
 
+model.fit(x.iloc[tr], y.iloc[tr])
+
+
 def build_features(x):
     x = x.copy()
     for col in BOOL_COLS:
-        x[col] = x[col].map({"True": 1.0, "False":0.0})
+        x[col] = x[col].astype("boolean").astype("float")
+        x[col] = x[col].map({True: 1.0, False: 0.0})
 
     for col in CAT_COLS:
         x[col] = x[col].where(x[col].notna(), "unknown") .astype("category")
