@@ -1,1 +1,3 @@
-tabpfn==10.0.0
+# Runtime dependency. TabPFN is only needed to train the distilled student;
+# the prediction runtime loads the exported CatBoost models.
+catboost>=1.2.10
