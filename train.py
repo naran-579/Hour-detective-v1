@@ -6,25 +6,7 @@ from sklearn.metrics import root_mean_squared_error
 from sklearn.model_selection import StratifiedKFold, train_test_split
 
 TRAIN_PATH = Path("training_data/train.csv")
-LABEL_COLS = ["hours_spent", "hours_bucket", "log_hours"]
-BOOL_COLS = [
-    "has_custom_art",
-    "is_mobile_responsive",
-    "is_multiplayer",
-    "mentions_ai_api",
-    "is_clone_or_tutorial",
-]
 
-CAT_COLS = [
-    "commit_cadence",
-    "primary_language",
-    "framework",
-    "hosting_type",
-    "project_category",
-    "author_prior_projects",
-    "author_account_age_years",
-
-]
 
 SEED = 42
 PARAMS = dict(
@@ -60,16 +42,10 @@ x = build_features(df.drop(columns=LABEL_COLS + ["project_id"]))
 
 skf = StratifiedKFold(n_splits=5, shuffle=True, random_state=SEED)
 oof = np.zeros(len(y))
+Path("models").mkdir(exist_ok=True)
 
 for fold, (tr,va) in enumerate(skf.split(x,buckets), start = 1):
-    x_tr, y_tr = x.iloc[tr], y.iloc[tr]
-    x_in, x_es, y_in, y_es = train_test_split(
-        x_tr, y_tr, test_size=0.15, random_state=fold, stratify=buckets.iloc[tr]
-    )
-    p=dict(PARAMS)
-    p["random_seed"] = 100 + fold
-    model = CatBoostRegressor(**p, cat_features=CAT_COLS)
-    model.fit(x_in, y_in, eval_set=(x_es, y_es))
+
     oof[va] = model.predict(x.iloc[va])
     print(f"fold {fold}: {root_mean_squared_error(y.iloc[va], oof[va]):.4f}")
 
