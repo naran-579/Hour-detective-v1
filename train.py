@@ -50,4 +50,9 @@ for si, SEED in enumerate(SEEDS):
 
 cv = root_mean_squared_error(y, all_oof.mean(axis=1))
 
+log_avg = np.expm1(all_oof.mean(axis=1))
+cv_log = root_mean_squared_error(y, np.log1p(np.clip(log_avg, 0.1, 140.7)))
+hours_avg = np.expm1(all_oof.mean(axis=1))
+cv_hours = root_mean_squared_error(y, np.log1p(np.clip(hours_avg, 0.1, 140.7)))
+print(f"log-space CV: {cv_log:.4f}"), hours-space CV: {cv_hours:.4f}")
 print(f"cv: {cv:.4f}")
