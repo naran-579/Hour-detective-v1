@@ -48,4 +48,20 @@ def build_features(x):
 
     for col in CAT_COLS:
         x[col] = x[col].where(x[col].notna(), "unknown") .astype("category")
-    
+    return x
+
+df = pd.read_csv(TRAIN_PATH)
+y = np.log1p(df["hours_spent"])
+buckets = df["hours_bucket"]
+x = build_features(df.drop(columns=LABEL_COLS + ["project_id"]))
+
+skf = stratifiedKFold(n_splits=5, shuffle=True, random_state=SEED)
+oof = np.zeros(len(y))
+
+for fold, (tr,va) in enumerate(skf.split(x,buckets), start = 1):
+    model = catboostRegressor(**PARAMS, cat_features=CAT_COLS)
+    model.fit(x.iloc[tr], y.iloc[tr], eval_set=(x.iloc[va], y.iloc[va]))
+    oof[va] = model.predict(x.iloc[va])
+    print(f"fold {fold}: {root_mean_squared_error(y.iloc[va], oof[va]):.4f}")
+
+print(f"cv: {root_mean_squared_error(y, oof):.4f}")
