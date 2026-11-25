@@ -16,7 +16,14 @@ CAT_COLS = [
     "author_account_age_years",
 ]
 
-SITE_COLS = ["lines_of_code", "num_source_files", "num_directories", "max_dir_depth", "num_languages", "primary_language", "pct_primary_language", "num_dependencies", "framework", "uses_game_engine", "has_tests", "num_test_files", "has_c1_config", "has_dockerfile", "has_backend", "has_database", "avg_file_length", "comment_line_ratio"]
+
+SITE_COLS = [
+
+    "url_is_live", "hosting_type", "page_weight_kb", "num_js_files_loaded", "num_internal_pages", "is_mobile_responsive", "has_custom_domain", "load_time_ms"
+]
+
+
+CODE_COLS = ["lines_of_code", "num_source_files", "num_directories", "max_dir_depth", "num_languages", "primary_language", "pct_primary_language", "num_dependencies", "framework", "uses_game_engine", "has_tests", "num_test_files", "has_c1_config", "has_dockerfile", "has_backend", "has_database", "avg_file_length", "comment_line_ratio"]
 
 def build_features(x):
     x = x.copy()
@@ -33,6 +40,6 @@ def build_features(x):
 
     x["span_x_active"] = x["project_span_days"] * x["active_commit_days"]
     x["edited_lines"] = x["lines_added_total"] + x["lines_deleted_total"]
-    x["outside_first_commit"] = x["lines_of_code"] * (1 - x["pct_first_commit"])
+    x["outside_first_commit"] = x["lines_of_code"] * (1 - x["pct_code_in_first_commit"])
 
     return x
