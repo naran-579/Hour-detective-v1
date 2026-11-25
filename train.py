@@ -62,9 +62,14 @@ skf = StratifiedKFold(n_splits=5, shuffle=True, random_state=SEED)
 oof = np.zeros(len(y))
 
 for fold, (tr,va) in enumerate(skf.split(x,buckets), start = 1):
-   x_tr, y_tr = x.iloc[tr], y.iloc[tr]
-   x_in, x_es, y_in, y_es =train_test_split(
-       x_tr, y_tr, test_size=0.15, random_state=fold, stratify=buckets.iloc[tr]
-   )
-   print(f"fold {fold}: {root_mean_squared_error(y.iloc[va], oof[va]):.4f}")
+    x_tr, y_tr = x.iloc[tr], y.iloc[tr]
+    x_in, x_es, y_in, y_es = train_test_split(
+        x_tr, y_tr, test_size=0.15, random_state=fold, stratify=buckets.iloc[tr]
+    )
+    p=dict(PARAMS)
+    p["random_seed"] = 100 + fold
+    model = CatBoostRegressor(**p, cat_features=CAT_COLS)
+    model.fit(x_in, y_in, eval_set=(x_es, y_es))
+    oof[va] = model.predict(x.iloc[va])
+    print(f"fold {fold}: {root_mean_squared_error(y.iloc[va], oof[va]):.4f}")
 print(f"cv: {root_mean_squared_error(y, oof):.4f}")
