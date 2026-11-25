@@ -3,7 +3,7 @@ import pandas as pd
 import numpy as np
 from catboost import CatBoostRegressor
 from sklearn.metrics import root_mean_squared_error
-from sklearn.model_selection import StratifiedKFold
+from sklearn.model_selection import StratifiedKFold, train_test_split
 
 TRAIN_PATH = Path("training_data/train.csv")
 LABEL_COLS = ["hours_spent", "hours_bucket", "log_hours"]
@@ -41,14 +41,13 @@ PARAMS = dict(
 
 )
 
-model.fit(x.iloc[tr], y.iloc[tr])
+
 
 
 def build_features(x):
     x = x.copy()
     for col in BOOL_COLS:
         x[col] = x[col].astype("boolean").astype("float")
-        x[col] = x[col].map({True: 1.0, False: 0.0})
 
     for col in CAT_COLS:
         x[col] = x[col].where(x[col].notna(), "unknown") .astype("category")
@@ -63,9 +62,9 @@ skf = StratifiedKFold(n_splits=5, shuffle=True, random_state=SEED)
 oof = np.zeros(len(y))
 
 for fold, (tr,va) in enumerate(skf.split(x,buckets), start = 1):
-    model = CatBoostRegressor(**PARAMS, cat_features=CAT_COLS)
-    model.fit(x.iloc[tr], y.iloc[tr], eval_set=(x.iloc[va], y.iloc[va]))
-    oof[va] = model.predict(x.iloc[va])
-    print(f"fold {fold}: {root_mean_squared_error(y.iloc[va], oof[va]):.4f}")
-
+   x_tr, y_tr = x.iloc[tr], y.iloc[tr]
+   x_in, x_es, y_in, y_es =train_test_split(
+       x_tr, y_tr, test_size=0.15, random_state=fold, stratify=buckets.iloc[tr]
+   )
+   print(f"fold {fold}: {root_mean_squared_error(y.iloc[va], oof[va]):.4f}")
 print(f"cv: {root_mean_squared_error(y, oof):.4f}")
