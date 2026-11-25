@@ -16,7 +16,7 @@ def load_models(model_dir=MODEL_DIR):
 
 def predict_hours(models, x):
     log_preds = np.mean([m.predict(x) for m in models], axis=0)
-    return np.clip(np.expm1(log_preds), MIN_HOURS, MAX_HOURS)
+    return np.clip(preds, MIN_HOURS, MAX_HOURS)
 
 def main():
     df = pd.read_csv("test.csv")
