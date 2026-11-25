@@ -10,7 +10,7 @@ from src.data import CAT_COLS, LABEL_COLS,  build_features
 
 TRAIN_PATH = Path("training_data/train.csv")
 
-SEEDS = [42, 123, 456, 789, 999]
+SEEDS = [42, 123, 456, 789, 101112]
 
 PARAMS = dict(
     iterations=2000,
@@ -50,9 +50,19 @@ for si, SEED in enumerate(SEEDS):
 
 cv = root_mean_squared_error(y, all_oof.mean(axis=1))
 
-log_avg = np.expm1(all_oof.mean(axis=1))
-cv_log = root_mean_squared_error(y, np.log1p(np.clip(log_avg, 0.1, 140.7)))
-hours_avg = np.expm1(all_oof.mean(axis=1))
-cv_hours = root_mean_squared_error(y, np.log1p(np.clip(hours_avg, 0.1, 140.7)))
-print(f"log-space CV: {cv_log:.4f}"), hours-space CV: {cv_hours:.4f}")
+model_cvs =[]
+for si in range(len(SEEDS)):
+    cv_si = root_mean_squared_error(y, all_oof[:, si])
+    model_cvs.append(cv_si)
+    print(f"seed {si} CV: {cv_si:.4f}")
+
+weights = np.array ([1 / (c**2) for c in model_cvs])
+weights /= weights.sum()
+print(f"weights: {weights.round(4)}")
+
+weighted_oof = np.average(all_oof, axis = 1, weights = weights)
+cv_weighted = root_mean_squared_error(y, weighted_oof)
+print(f"weighted CV: {cv_weighted:.4f} (uniform: {cv:.4f})")
+
+
 print(f"cv: {cv:.4f}")

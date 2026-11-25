@@ -15,7 +15,9 @@ def load_models(model_dir=MODEL_DIR):
 
 
 def predict_hours(models, x):
-    preds = np.mean([np.expm1(m.predict(x)) for m in models], axis=0)
+
+    weights = np.array[0.1998 0.2001 0.1998 0.2001 0.2002]
+    preds = np.average([np.exmp1(m.predict(x)) for m in models], axis = 0, weights=weights)
     return np.clip(preds, MIN_HOURS, MAX_HOURS)
 
 def main():
