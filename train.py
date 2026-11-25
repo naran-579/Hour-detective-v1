@@ -20,7 +20,7 @@ PARAMS = dict(
     loss_function="RMSE",
     eval_metric="RMSE",
     early_stopping_rounds=50,
-    random_seed=SEED,
+   
     verbose=0,
     allow_writing_files=False,
 )
@@ -33,7 +33,7 @@ all_oof = np.zeros((len(y), len(SEEDS)))
 Path("models").mkdir(exist_ok=True)
 
 for si, SEED in enumerate(SEEDS):
-    skf = StratifiedKFold(n_splits=5, shuffle=True, random_state=seed)
+    skf = StratifiedKFold(n_splits=5, shuffle=True, random_state=SEED)
     for fold, (tr, va) in enumerate(skf.split(x,buckets), 1):
         x_tr, y_tr = x.iloc[tr], y.iloc[tr]
         x_in, x_es, y_in, y_es = train_test_split(
@@ -44,6 +44,8 @@ for si, SEED in enumerate(SEEDS):
         model = CatBoostRegressor(**p, cat_features=CAT_COLS)
         model.fit(x_in, y_in, eval_set=(x_es, y_es))
         model.save_model(Path("models") / f"catboost_s{si}_f{fold}.json")
+        all_oof[va, si] = model.predict(x.iloc[va])
+        print(f" seed {SEED}, fold {fold}: {root_mean_squared_error(y.iloc[va], all_oof[va, si]):.4f}")
      
 
 cv = root_mean_squared_error(y, all_oof.mean(axis=1))
