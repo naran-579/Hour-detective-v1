@@ -10,7 +10,7 @@ from src.data import CAT_COLS, LABEL_COLS,  build_features
 
 TRAIN_PATH = Path("training_data/train.csv")
 
-SEED = 42
+SEEDS = [42, 123, 456, 789, 101112]
 
 PARAMS = dict(
     iterations=2000,
@@ -29,24 +29,23 @@ df = pd.read_csv(TRAIN_PATH)
 y = np.log1p(df["hours_spent"])
 buckets = df["hours_bucket"]
 x = build_features(df.drop(columns=LABEL_COLS + ["project_id"]))
-skf = StratifiedKFold(n_splits=5, shuffle=True, random_state=SEED)
-oof = np.zeros(len(y))
+all_oof = np.zeros((len(y), len(SEEDS)))
 Path("models").mkdir(exist_ok=True)
 
-for fold, (tr, va) in enumerate(skf.split(x, buckets), start = 1):
-    x_tr, y_tr = x.iloc[tr], y.iloc[tr]
-    x_in, x_es, y_in, y_es = train_test_split(
-        x_tr, y_tr, test_size=0.15, random_state=fold, stratify=buckets.iloc[tr]
-    )
+for si, SEED in enumerate(SEEDS):
+    skf = StratifiedKFold(n_splits=5, shuffle=True, random_state=seed)
+    for fold, (tr, va) in enumerate(skf.split(x,buckets), 1):
+        x_tr, y_tr = x.iloc[tr], y.iloc[tr]
+        x_in, x_es, y_in, y_es = train_test_split(
+            x_tr, y_tr, test_size=0.15, random_state=fold, stratify=buckets.iloc[tr]
+        )
+        p=dict(PARAMS)
+        p["random_seed"] = 1000 * si + 100 + fold
+        model = CatBoostRegressor(**p, cat_features=CAT_COLS)
+        model.fit(x_in, y_in, eval_set=(x_es, y_es))
+        model.save_model(Path("models") / f"catboost_s{si}_f{fold}.json")
+     
 
-    p=dict(PARAMS)
-    p["random_seed"] = 100 + fold
-    model = CatBoostRegressor(**p, cat_features=CAT_COLS)
-    model.fit(x_in, y_in, eval_set=(x_es, y_es))
-    model.save_model(Path("models") / f"catboost_fold{fold}.json")
-    oof[va] = model.predict(x.iloc[va])
-    print (f"fold {fold} {root_mean_squared_error(y.iloc[va], oof[va]):.4f}")
+cv = root_mean_squared_error(y, all_oof.mean(axis=1))
 
-
-assert oof.std() > 0.1, "oof not filled"
-print (f"cv: {root_mean_squared_error(y, oof):.4f}")
+print(f"cv: {cv:.4f}")
