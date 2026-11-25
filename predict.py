@@ -16,10 +16,9 @@ def load_models(model_dir=MODEL_DIR):
 
 def predict_hours(models, x):
 
-    weights = np.array[0.1998 0.2001 0.1998 0.2001 0.2002]
-    preds = np.average([np.exmp1(m.predict(x)) for m in models], axis = 0, weights=weights)
+    weights = np.load("models/ensemble_weights.npy")
+    preds = np.average([np.expm1(m.predict(x)) for m in models], axis = 0, weights = weights)
     return np.clip(preds, MIN_HOURS, MAX_HOURS)
-
 def main():
     df = pd.read_csv("test.csv")
     if "project_id" in df.columns:
