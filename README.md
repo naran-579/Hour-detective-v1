@@ -31,11 +31,3 @@ leaderboard score, and there may be some variation. The best blended OOF number 
 was 0.6567 and was selected on those same folds, so it is a tuning score.
 
 
-## files necessary for **PREDICTION** (not training)
-
-predict.py
-src/
-models/optimized_catboost_0.json
-models/optimized_catboost_1.json
-models/optimized_catboost_2.json
-models/optimized_catboost_3.json
