@@ -188,3 +188,10 @@ cython_debug/
 .cursorignore
 .cursorindexingignore
 *.csv
+models/tabpfn-v3.5-fast-20260909.safetensors
+models/distilled_catboost_0.json
+models/distilled_catboost_2.json
+models/distilled_catboost_1.json
+models/distilled_catboost_4.json
+models/distilled_catboost_3.json
+models/distill_info.json
