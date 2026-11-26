@@ -21,7 +21,7 @@ def load_students():
     for path in sorted(MODEL_DIR.glob("student_lgb_*.txt")):
         lgb_models.append(lgb.Booster(model_file = str(path)))
     if not xgb_models and not lgb_models:
-        raise FileNotFoundError(f"No student models in {model_DIR}. are you sure you trained them?")
+        raise FileNotFoundError(f"No student models in {MODEL_DIR}. are you sure you trained them?")
     return xgb_models, lgb_models
 
 
@@ -47,8 +47,7 @@ def main():
     out = pd.DataFrame({"project_id": ids, "hours_spent": preds})
     out.to_csv(ROOT / "predictions.csv", index = False)
 
-    print(f"wrote predictions.csv with "{len(out)} rows)
-    print(f"hours range {preds.min():.2f}..{preds.max():.2f}, mean {preds.mean():.2f}")
+    print(f"wrote predictions.csv with {len(out)} rows; "f"hours range {preds.min():.2f}..{preds.max():.2f}, mean {preds.mean():.2f}")
 
 
 if __name__ == "__main__":

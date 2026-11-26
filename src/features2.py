@@ -52,12 +52,12 @@ def build_features2(x: pd.DataFrame) -> pd.DataFrame:
 
     x["bulk_upload"] = n("pct_code_in_first_commit").fillna(0) * (n("num_commits").fillna(0) <= 3).astype(float)
     x["loc_per_active_day"] = n("lines_of_code") / n("active_commit_days").replace(0, np.nan)
-    x["commits_x_pan"] = n("num_commits") * n("project_span_days")
+    x["commits_x_span"] = n("num_commits") * n("project_span_days")
     x["dirs_x_depth"] = n("num_directories") * n("max_dir_depth")
     x["loc_per_file"] = n("lines_of_code") / n("num_source_files").replace(0, np.nan)
     x["weekend_latenight"] = n("pct_commits_weekend") * n("pct_commits_late_night")
     x["churn_x_loc"] = n("churn_ratio").fillna(0) * np.log1p(n("lines_of_code").fillna(0))
-    x["commit_cadence_ord"] = x["commit_cadence"].map({"sporadic": 0.0, "daily": 1.0, "frequent": 2.0})
+    x["commit_cadence_ord"] = x["commit_cadence"].map({"sporadic": 0.0, "daily": 1.0, "frequent": 2.0}).astype(float)
 
 
     return x

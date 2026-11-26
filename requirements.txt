@@ -1,2 +1,5 @@
-# Match the CatBoost version used to create the saved JSON models.
+xgboost==3.4.1
 catboost==1.2.10
+lightgbm==4.7.0
+scipy
+scikit-learn
