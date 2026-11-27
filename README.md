@@ -12,7 +12,7 @@ At prediction time the 2 XGBoost and 2 LightGBM students are averaged 50/50
 
 ## Results (5-fold out-of-fold RMSLE)
 v1 single CatBoost baseline: 0.6564
-distilled student ensemble: ~0.616
+distilled student ensemble: ~0.61
 (These are cross-validation scores on the training set, NOT leaderboard scores.)
 
 
