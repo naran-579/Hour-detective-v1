@@ -14,7 +14,7 @@ MODEL_DIR = ROOT / "models"
 W_CB, W_D = 0.7, 0.3
 MIN_HOURS, MAX_HOURS = 0.1, 140.7
 
-def main()
+def main():
     test = pd.read_csv(ROOT / "test.csv")
     ids = test["project_id"] if "project_id" in test.columns else pd.Series(range(len(test)), name="project_id")
     x = test.drop(columns=["project_id"] + LABEL_COLS, errors="ignore")
@@ -29,11 +29,10 @@ def main()
         m = CatBoostRegressor(); m.load_model(str(path)); cbs.append(m)
 
     for path in sorted(MODEL_DIR.glob("d02_xgb_*.json")):
-            m = xgb.XGBRegressor(); m.load_model(str(path)); xs.append(m)
+        m = xgb.XGBRegressor(); m.load_model(str(path)); xs.append(m)
 
     for path in sorted(MODEL_DIR.glob("d02_lgb_*.txt")):
-            ls.append(lgb.Booster(model_file=str(path)))
-
+        ls.append(lgb.Booster(model_file=str(path)))
 
     cb_pred = np.mean([m.predict(x1) for m in cbs], axis=0)
     d_pred = 0.5 * np.mean([m.predict(x2c) for m in xs], axis=0) + 0.5 * np.mean([m.predict(x2c) for m in ls], axis=0)

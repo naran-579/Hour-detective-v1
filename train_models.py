@@ -23,7 +23,7 @@ for c in x2c.columns:
 
 CATS2 = [c for c in x2c.columns if str(x2c[c].dtype)=="category"]
 
-for s in (42, 123, 546, 789):
+for s in (42, 123, 456, 789):
     m = CatBoostRegressor(iterations=1050, learning_rate=0.035, depth = 8, l2_leaf_reg=8.0, loss_function="RMSE", random_seed=s, verbose = False, allow_writing_files=False, thread_count=4)
     m.fit(x1, y_log, cat_features=CAT_COLS, verbose=False)
     m.save_model(str(OUT / f"cb_{s}.cbm"))
@@ -33,7 +33,7 @@ for s in (42, 123, 546, 789):
 y_noisy = y_log + np.random.default_rng(0).normal(0, 0.20, len(y_log))
 
 for s in (42, 123):
-    mx = xgb.XGBRegressor(n_estimators=2500, learning_rate = 0.03, num_leaves=31, subsample=0.7, subsample_freq=1, colsample_bytree=0.8, min_child_samples=10, reg_lambda = 10.0, random_state=s, n_jobs=3, verbose=-1)
+    mx = xgb.XGBRegressor(n_estimators=2500, learning_rate = 0.03, max_depth=6, subsample=0.7, colsample_bytree=0.8, reg_lambda=10.0, enable_categorical=True, tree_method="hist", random_state=s, n_jobs=3)
 
     mx.fit(x2c, y_noisy)
     mx.save_model(str(OUT / f"d02_xgb_{s}.json"))
@@ -44,4 +44,4 @@ for s in (42, 123):
     print(f"d02 seed {s} done", flush=True)
 
 
-Print("all 8 models trained and saved", flush=True)
+print("all 8 models trained and saved", flush=True)

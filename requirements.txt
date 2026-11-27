@@ -1,4 +1,5 @@
 xgboost==3.4.1
 lightgbm==4.7.0
+catboost==1.2.10
 scipy
 scikit-learn
