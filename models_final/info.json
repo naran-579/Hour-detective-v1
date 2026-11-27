@@ -1,11 +1,26 @@
 {
-  "config": "soup_1500",
-  "models": "4 target variants (teacher bagged OOF + gaussian noise sigma 0.10/0.20/0.30) x (xgb d4 + lgb 31 leaves) x seeds 42/123 = 16 models, equal-weight average",
-  "n_iters": 1500,
+  "config": "hp_soup_2500",
+  "models": "4 target variants (teacher bagged OOF + gaussian noise sigma 0.10/0.20/0.30) x (xgb d5 + lgb 15 leaves) x seeds 42/123 = 16 models, equal-weight average",
+  "n_iters": 2500,
+  "lr": 0.08,
+  "xgb": {
+    "max_depth": 5,
+    "subsample": 0.7,
+    "colsample_bytree": 0.8,
+    "reg_lambda": 1.0
+  },
+  "lgb": {
+    "num_leaves": 15,
+    "subsample": 0.7,
+    "colsample_bytree": 0.8,
+    "min_child_samples": 40,
+    "reg_lambda": 1.0
+  },
   "target": "bagged teacher OOF, per-variant gaussian noise",
   "seeds": [
     42,
     123
   ],
-  "trained_on": "full 4500-row train.csv"
+  "trained_on": "full 4500-row train.csv",
+  "holdout_context": "mean over two disjoint 450-row holdouts: 0.6140 (old soup 0.6189)"
 }
