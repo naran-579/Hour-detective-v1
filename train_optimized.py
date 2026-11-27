@@ -13,27 +13,13 @@ from src.data import CAT_COLS, LABEL_COLS, build_features
 
 ROOT = Path(__file__).resolve().parent
 TRAIN_PATH = ROOT / "training_data" / "train.csv"
-ROOT_TRAIN_PATH = ROOT / "train.csv"
 MODEL_DIR = ROOT / "models"
 SEEDS = [42, 123, 456, 789]
 ITERATIONS = 1050
 
 
-def find_training_data():
-    """Prefer Haggle's root-level train.csv, then use the local training folder."""
-    for path in (ROOT_TRAIN_PATH, TRAIN_PATH):
-        if path.exists():
-            return path
-    raise FileNotFoundError(
-        "Training data not found. Looked for train.csv next to train_optimized.py "
-        f"and at {TRAIN_PATH}."
-    )
-
-
 def main():
-    train_path = find_training_data()
-    print(f"Training data: {train_path.relative_to(ROOT)}")
-    df = pd.read_csv(train_path)
+    df = pd.read_csv(TRAIN_PATH)
     y = np.log1p(df["hours_spent"].to_numpy(dtype=float))
     x = build_features(df.drop(columns=LABEL_COLS + ["project_id"], errors="ignore"))
     MODEL_DIR.mkdir(parents=True, exist_ok=True)
