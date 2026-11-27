@@ -1,0 +1,11 @@
+{
+  "config": "soup_1500",
+  "models": "4 target variants (teacher bagged OOF + gaussian noise sigma 0.10/0.20/0.30) x (xgb d4 + lgb 31 leaves) x seeds 42/123 = 16 models, equal-weight average",
+  "n_iters": 1500,
+  "target": "bagged teacher OOF, per-variant gaussian noise",
+  "seeds": [
+    42,
+    123
+  ],
+  "trained_on": "full 4500-row train.csv"
+}
