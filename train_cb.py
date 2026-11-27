@@ -13,6 +13,8 @@ MODEL_DIR.mkdir(exist_ok=True)
 
 df = pd.read_csv(TRAIN_PATH)
 y = np.log1p(df["hours_spent"].to_numpy(dtype=float))
+rng = np.random.default_rng(0)
+y = y + rng.normal(0, 0.20, len(y))
 x1 = build_features(df.drop(columns=LABEL_COLS + ["project_id"], errors="ignore"))
 
 for seed in (42, 123, 456, 789):

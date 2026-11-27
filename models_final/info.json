@@ -1,26 +1,28 @@
 {
-  "config": "hp_soup_2500",
-  "models": "4 target variants (teacher bagged OOF + gaussian noise sigma 0.10/0.20/0.30) x (xgb d5 + lgb 15 leaves) x seeds 42/123 = 16 models, equal-weight average",
-  "n_iters": 2500,
-  "lr": 0.08,
+  "model": "TabPFN-distilled tree ensemble (tabdist 0.5)",
+  "config": "tabdist_n02",
+  "models": "2x xgb d4 + 2x lgb 31 leaves (features2), distilled from mixed target 0.5*(log1p(hours)+N(0,0.2)) + 0.5*TabPFN-v2 OOF (tabpfn==2.2.1, 5-fold seed 22, v1 features)",
+  "blend": "predict.py: mean of xgb-seed-mean and lgb-seed-mean",
+  "n_iters": 1500,
+  "lr": 0.05,
   "xgb": {
-    "max_depth": 5,
-    "subsample": 0.7,
+    "max_depth": 4,
+    "subsample": 0.8,
     "colsample_bytree": 0.8,
     "reg_lambda": 1.0
   },
   "lgb": {
-    "num_leaves": 15,
-    "subsample": 0.7,
+    "num_leaves": 31,
+    "subsample": 0.8,
     "colsample_bytree": 0.8,
-    "min_child_samples": 40,
-    "reg_lambda": 1.0
+    "min_child_samples": 20
   },
-  "target": "bagged teacher OOF, per-variant gaussian noise",
+  "target": "0.5 * (log1p(hours) + gaussian noise sigma 0.20, rng seed 0) + 0.5 * tabpfn_oof_x1.npy",
   "seeds": [
     42,
     123
   ],
   "trained_on": "full 4500-row train.csv",
-  "holdout_context": "mean over two disjoint 450-row holdouts: 0.6140 (old soup 0.6189)"
+  "attribution": "Built with PriorLabs-TabPFN (tabpfn==2.2.1, Prior Labs License v1.1 \u2014 see THIRD_PARTY_LICENSES.md)",
+  "holdout_context": "tabdist(0.5) mean over two disjoint 450-row holdouts (seeds 555/777): 0.6365 (a 0.6152 / b 0.6578)"
 }
