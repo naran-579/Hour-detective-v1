@@ -13,7 +13,8 @@ so 500 rows predict in about 2 seconds on 2 vCPU with no internet.
 
 ## Results
 
--  ~0.6305 RMSLE locally on the training data
+-  ~0.6305 RMSLE pooled across two honest 450-row holdouts (900 rows total)
+-  0.6609 RMSLE honest 2-fold out-of-fold CV on all 4500 rows (`python train_models.py --cv`; lower-data folds, so expected to be worse than the holdout number)
 
 ## Train
 
