@@ -14,7 +14,7 @@ def build_features5(x: pd.DataFrame) -> pd.DataFrame:
     x5["msg_substance"] = n("avg_commit_msg_length") * (1.0 - n("pct_generic_commit_msgs").fillna(0.5))
     x5["effort_days_x_msg"] = n("active_commit_days") *  (1.0 - n("pct_generic_commit_msgs").fillna(0.5))
     x5["generic_x_bulk"] = n("pct_generic_commit_msgs").fillna(0.5) * n("pct_code_in_first_commit").fillna(0)
-    x5["readme_per_active_day"] = np.log1p(n("readme_word_count").fillna(0.5)) / (n("active_commit_days") + 1.0)
+    x5["readme_per_active_day"] = np.log1p(n("readme_word_count").fillna(0)) / (n("active_commit_days") + 1.0)
     x5["commits_per_active_day"] = n("num_commits") / (n("active_commit_days")+ 1.0)
     x5["merge_ratio"] = n("num_merge_commits") / (n("num_commits") + 1.0)
     x5["depth_x_msg"] = n("max_dir_depth") * np.log1p(n("avg_commit_msg_length").fillna(0))
