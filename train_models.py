@@ -45,10 +45,16 @@ def noise_filter(x2c, y_log):
                               tree_method="hist", random_state=42, n_jobs=3)
         mx.fit(x2c.iloc[tr], y_log[tr])
         oof[va] = mx.predict(x2c.iloc[va])
+    
     resid = np.abs(y_log - oof)
+    hours = np.expm1(y_log)
+    tail = hours >= 60
+    body = ~tail
     keep_cb = np.where(resid <= np.quantile(resid, 0.95))[0]
-    keep_d = np.where(resid <= np.quantile(resid, 0.92))[0]
+    keep_d = np.where((body & (resid <= np.quantile(resid[body], 0.92))) |
+                      (tail & (resid <= np.quantile(resid[tail], 0.92))))[0]
     return keep_cb, keep_d
+    
 
 
 def fit_all(x2c, cats2, x5, y_log, keep_cb, keep_d, save_dir=None):
